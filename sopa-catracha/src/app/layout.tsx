@@ -12,9 +12,17 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata = {
+export const metadata: Metadata = {
+  metadataBase: new URL("https://www.rutacatracha.com"),
   title: "Sopa Catracha — Honduras en Palabras",
   description: "50 sopas de letras temáticas sobre la geografía, historia y cultura de Honduras.",
+  // Vista previa al compartir. La imagen es opengraph-image.jpg, en esta misma carpeta
+  openGraph: {
+    type: "website",
+    siteName: "Sopa Catracha",
+    locale: "es_HN",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
