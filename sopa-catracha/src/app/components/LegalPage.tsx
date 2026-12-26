@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 // Plantilla compartida para las páginas legales (privacidad, términos)
@@ -15,7 +16,7 @@ export default function LegalPage({
       <nav className="bg-[#0d1e4a] text-white px-6 py-3 shadow-md">
         <Link href="/" className="inline-flex items-center gap-3">
           <span className="w-10 h-10 rounded-full overflow-hidden bg-white flex items-center justify-center">
-            <img src="/logo-sopa.jpg" alt="Sopa Catracha logo" className="w-full h-full object-cover" />
+            <Image src="/logo-sopa.jpg" alt="Sopa Catracha logo" width={40} height={40} loading="eager" className="w-full h-full object-cover" />
           </span>
           <span>
             <span className="block font-bold text-amber-400 text-sm leading-tight">SOPA CATRACHA</span>

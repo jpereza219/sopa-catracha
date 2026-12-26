@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import React from 'react';
+import Image from "next/image";
 import Link from "next/link";
 import { polyfillCountryFlagEmojis } from "country-flag-emoji-polyfill";
 
@@ -44,12 +45,33 @@ const ICON_PATHS = {
   tiktok:    "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z",
 };
 
+// Secciones de la página — las usan el menú de arriba, el menú móvil y el pie
+const NAV_LINKS = [
+  { label: "Inicio",         href: "#inicio" },
+  { label: "Libros",         href: "#libros" },
+  { label: "Sobre el autor", href: "#autor" },
+  { label: "Ruta Secreta",   href: "#ruta-secreta" },
+  { label: "Novedades",      href: "#newsletter" },
+  { label: "Contacto",       href: "#contacto" },
+];
+
 polyfillCountryFlagEmojis();
 
 export default function RutaCatrachaLanding() {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Cierra el menú móvil con la tecla Escape
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -72,12 +94,15 @@ export default function RutaCatrachaLanding() {
     <div className="min-h-screen bg-white text-gray-900 font-sans">
 
       {/* ── NAVBAR ─────────────────────────────── */}
-      <nav className="fixed top-0 w-full z-50 bg-[#0d1e4a] text-white flex items-center justify-between px-6 py-3 shadow-md">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full overflow-hidden bg-white flex items-center justify-center">
-            <img
+      <nav className="fixed top-0 w-full z-50 bg-[#0d1e4a] text-white flex items-center justify-between gap-2 px-4 sm:px-6 py-3 shadow-md">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="w-10 h-10 flex-shrink-0 rounded-full overflow-hidden bg-white flex items-center justify-center">
+            <Image
               src={CONFIG.logoSopa}
               alt="Sopa Catracha logo"
+              width={40}
+              height={40}
+              loading="eager"
               className="w-full h-full object-cover"
             />
           </div>
@@ -86,44 +111,80 @@ export default function RutaCatrachaLanding() {
             <div className="text-[10px] text-gray-300 leading-tight">HONDURAS EN PALABRAS</div>
           </div>
         </div>
-        <div className="hidden md:flex gap-6 text-sm text-gray-200">
-          <a href="#inicio"      className="hover:text-amber-400 transition">Inicio</a>
-          <a href="#libros"      className="hover:text-amber-400 transition">Libros</a>
-          <a href="#autor"       className="hover:text-amber-400 transition">Sobre el autor</a>
-          <a href="#ruta-secreta" className="hover:text-amber-400 transition">Ruta Secreta</a>
-          <a href="#newsletter"  className="hover:text-amber-400 transition">Novedades</a>
-          <a href="#contacto"    className="hover:text-amber-400 transition">Contacto</a>
+        <div className="hidden lg:flex gap-6 text-sm text-gray-200">
+          {NAV_LINKS.map(({ label, href }) => (
+            <a key={href} href={href} className="hover:text-amber-400 transition">{label}</a>
+          ))}
         </div>
-        <a
-          href={CONFIG.amazonURL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="bg-amber-400 text-[#0d1e4a] font-bold text-sm px-4 py-2 rounded-lg hover:bg-amber-300 transition flex items-center gap-2"
+        <div className="flex items-center gap-1 sm:gap-2">
+          <a
+            href={CONFIG.amazonURL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Comprar en Amazon"
+            className="bg-amber-400 text-[#0d1e4a] font-bold text-sm px-3 sm:px-4 py-2 rounded-lg hover:bg-amber-300 transition whitespace-nowrap"
+          >
+            COMPRAR<span className="hidden sm:inline"> EN AMAZON</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-expanded={menuOpen}
+            aria-controls="menu-movil"
+            aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+            className="lg:hidden w-11 h-11 flex-shrink-0 flex items-center justify-center rounded-lg hover:bg-white/10 transition"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="w-6 h-6" aria-hidden="true">
+              <path d={menuOpen ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} />
+            </svg>
+          </button>
+        </div>
+
+        {/* Menú móvil */}
+        <div
+          id="menu-movil"
+          className={`${menuOpen ? "flex" : "hidden"} lg:hidden absolute top-full inset-x-0 flex-col bg-[#0d1e4a] border-t border-white/10 shadow-lg py-2`}
         >
-          {/* Amazon icon placeholder */}
-          COMPRAR EN AMAZON
-        </a>
+          {NAV_LINKS.map(({ label, href }) => (
+            <a
+              key={href}
+              href={href}
+              onClick={() => setMenuOpen(false)}
+              className="px-6 py-3 text-base text-gray-200 hover:text-amber-400 hover:bg-white/5 transition"
+            >
+              {label}
+            </a>
+          ))}
+        </div>
       </nav>
 
       {/* ── HERO ───────────────────────────────── */}
       <section
         id="inicio"
         className="relative min-h-screen flex items-center pt-20"
-        style={{
-          backgroundImage: `url(${CONFIG.heroBackground})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
       >
+        <Image
+          src={CONFIG.heroBackground}
+          alt=""
+          fill
+          sizes="(max-width: 768px) 150vw, 100vw"
+          loading="eager"
+          fetchPriority="high"
+          className="object-cover"
+        />
         {/* Overlay oscuro */}
         <div className="absolute inset-0 bg-[#0d1e4a]/70" />
 
         <div className="relative z-10 max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center py-20">
           {/* Libro */}
           <div className="flex justify-center">
-            <img
+            <Image
               src={CONFIG.heroBookImage}
-              alt="Sopa Catracha Vol. 1"
+              alt="Portada de Sopa Catracha Vol. 1"
+              width={975}
+              height={1290}
+              sizes="(max-width: 768px) 288px, 384px"
+              loading="eager"
               className="w-72 md:w-96 drop-shadow-2xl"
             />
           </div>
@@ -205,11 +266,13 @@ export default function RutaCatrachaLanding() {
               { img: CONFIG.interiorImg4, label: "Soluciones incluidas al final del libro" },
             ].map((item) => (
               <div key={item.label} className="text-center">
-                <div className="bg-white rounded-xl shadow overflow-hidden mb-3 aspect-[3/4]">
-                  <img
+                <div className="bg-white rounded-xl shadow overflow-hidden mb-3 aspect-[3/4] relative">
+                  <Image
                     src={item.img}
                     alt={item.label}
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(max-width: 768px) 67vw, 320px"
+                    className="object-cover"
                   />
                 </div>
                 <p className="text-xs text-gray-600 leading-snug">{item.label}</p>
@@ -230,11 +293,14 @@ export default function RutaCatrachaLanding() {
           </p>
           <div className="grid md:grid-cols-2 gap-8">
             {/* Vol 1 */}
-            <div className="bg-[#1a2f5e] rounded-2xl p-6 flex gap-5 items-start">
-              <img
+            <div className="bg-[#1a2f5e] rounded-2xl p-4 sm:p-6 flex gap-4 sm:gap-5 items-start">
+              <Image
                 src={CONFIG.heroBookImage}
                 alt="Vol 1"
-                className="w-28 rounded-lg shadow-lg flex-shrink-0"
+                width={975}
+                height={1290}
+                sizes="112px"
+                className="w-20 sm:w-28 rounded-lg shadow-lg flex-shrink-0"
               />
               <div>
                 <div className="text-xs font-bold text-amber-400 mb-1">Volumen 1</div>
@@ -250,7 +316,7 @@ export default function RutaCatrachaLanding() {
                     href={CONFIG.amazonURL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 whitespace-nowrap bg-amber-400 text-[#0d1e4a] font-bold text-sm px-4 py-2 rounded-lg hover:bg-amber-300 transition"
+                    className="inline-flex items-center gap-2 lg:whitespace-nowrap bg-amber-400 text-[#0d1e4a] font-bold text-sm px-4 py-2 rounded-lg hover:bg-amber-300 transition"
                   >
                     COMPRAR EN AMAZON
                   </a>
@@ -258,7 +324,7 @@ export default function RutaCatrachaLanding() {
                     href={CONFIG.whatsappCompraURL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 whitespace-nowrap bg-[#25D366] text-[#0d1e4a] font-bold text-sm px-4 py-2 rounded-lg hover:bg-[#3ee07a] transition"
+                    className="inline-flex items-center gap-2 lg:whitespace-nowrap bg-[#25D366] text-[#0d1e4a] font-bold text-sm px-4 py-2 rounded-lg hover:bg-[#3ee07a] transition"
                   >
                     <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4 flex-shrink-0" aria-hidden="true"><path d={ICON_PATHS.whatsapp} /></svg>
                     COMPRAR EN HONDURAS
@@ -269,11 +335,14 @@ export default function RutaCatrachaLanding() {
             </div>
 
             {/* Vol 2 */}
-            <div className="bg-[#1a2f5e] rounded-2xl p-6 flex gap-5 items-start opacity-80">
-              <img
+            <div className="bg-[#1a2f5e] rounded-2xl p-4 sm:p-6 flex gap-4 sm:gap-5 items-start opacity-80">
+              <Image
                 src={CONFIG.BackVol2}
                 alt="Vol 2"
-                className="w-28 rounded-lg shadow-lg flex-shrink-0"
+                width={256}
+                height={362}
+                sizes="112px"
+                className="w-20 sm:w-28 rounded-lg shadow-lg flex-shrink-0"
               />
               <div>
                 <div className="text-xs font-bold text-amber-400 mb-1">Volumen 2</div>
@@ -319,9 +388,12 @@ export default function RutaCatrachaLanding() {
             <div className="font-serif text-2xl text-[#0d1e4a] italic">Juan José P. A.</div>
           </div>
           <div className="flex justify-center">
-            <img
+            <Image
               src={CONFIG.authorPhoto}
               alt="Juan José Pérez Álvarez"
+              width={360}
+              height={360}
+              sizes="224px"
               className="w-56 h-56 rounded-full object-cover shadow-xl border-4 border-amber-400"
             />
           </div>
@@ -332,13 +404,14 @@ export default function RutaCatrachaLanding() {
       <section
         id="ruta-secreta"
         className="py-20 text-white relative overflow-hidden"
-        style={{
-          backgroundImage: `url(${CONFIG.rutaSecreta})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundBlendMode: "multiply",
-        }}
       >
+        <Image
+          src={CONFIG.rutaSecreta}
+          alt=""
+          fill
+          sizes="(max-width: 768px) 150vw, 100vw"
+          className="object-cover"
+        />
         <div className="absolute inset-0 bg-[#1a0e05]/80" />
         <div className="relative z-10 max-w-4xl mx-auto px-6 grid md:grid-cols-3 gap-4 items-center">
           <div className="text-center text-8xl">🧭</div>
@@ -440,14 +513,7 @@ export default function RutaCatrachaLanding() {
           <div>
             <h3 className="text-white font-semibold mb-4 uppercase text-sm tracking-wider">Enlaces</h3>
             <div className="grid grid-cols-2 gap-1 text-sm">
-              {[
-                { label: "Inicio",         href: "#inicio" },
-                { label: "Libros",         href: "#libros" },
-                { label: "Sobre el autor", href: "#autor" },
-                { label: "Ruta Secreta",   href: "#ruta-secreta" },
-                { label: "Novedades",      href: "#newsletter" },
-                { label: "Contacto",       href: "#contacto" },
-              ].map(({ label, href }) => (
+              {NAV_LINKS.map(({ label, href }) => (
                 <a key={label} href={href} className="hover:text-amber-400 transition py-0.5">
                   {label}
                 </a>
